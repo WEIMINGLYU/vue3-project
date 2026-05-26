@@ -19,6 +19,9 @@ public class AppUser extends BaseEntity {
   @Column(nullable = false)
   private String name;
 
+  @Column(name = "password_hash")
+  private String passwordHash;
+
   @Column(nullable = false)
   private boolean enabled = true;
 
@@ -50,6 +53,14 @@ public class AppUser extends BaseEntity {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public String getPasswordHash() {
+    return passwordHash;
+  }
+
+  public void setPasswordHash(String passwordHash) {
+    this.passwordHash = passwordHash;
   }
 
   public boolean isEnabled() {

@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ public class DemoDataInitializer implements ApplicationRunner {
   private final OrderReportRepository orders;
   private final SystemLogRepository logs;
   private final AlertEventRepository alerts;
+  private final PasswordEncoder passwordEncoder;
 
   public DemoDataInitializer(
       TenantRepository tenants,
@@ -38,7 +40,8 @@ public class DemoDataInitializer implements ApplicationRunner {
       AppUserRepository users,
       OrderReportRepository orders,
       SystemLogRepository logs,
-      AlertEventRepository alerts) {
+      AlertEventRepository alerts,
+      PasswordEncoder passwordEncoder) {
     this.tenants = tenants;
     this.permissions = permissions;
     this.roles = roles;
@@ -46,12 +49,15 @@ public class DemoDataInitializer implements ApplicationRunner {
     this.orders = orders;
     this.logs = logs;
     this.alerts = alerts;
+    this.passwordEncoder = passwordEncoder;
   }
 
   @Override
   @Transactional
   public void run(ApplicationArguments args) {
     if (users.findByEmailIgnoreCase("alex.chen@example.com").isPresent()) {
+      ensurePassword("alex.chen@example.com", "admin123");
+      ensurePassword("ops.manager@example.com", "admin123");
       return;
     }
 
@@ -67,8 +73,8 @@ public class DemoDataInitializer implements ApplicationRunner {
     var admin = role("ADMIN", "系统管理员", List.of(dashboard, userManage, roleManage, opsView, alertManage));
     var analyst = role("ANALYST", "运营分析师", List.of(dashboard, opsView));
 
-    var alex = user("alex.chen@example.com", "Alex Chen", List.of(admin, analyst), List.of(tenantA, tenantB));
-    user("ops.manager@example.com", "Ops Manager", List.of(admin), List.of(tenantA, tenantB));
+    var alex = user("alex.chen@example.com", "Alex Chen", "admin123", List.of(admin, analyst), List.of(tenantA, tenantB));
+    user("ops.manager@example.com", "Ops Manager", "admin123", List.of(admin), List.of(tenantA, tenantB));
 
     order("SO-202605-001", "宁波卓越贸易", "ACTIVE", "14800.50", tenantA);
     order("SO-202605-002", "上海北辰制造", "PENDING", "38600.00", tenantA);
@@ -92,6 +98,15 @@ public class DemoDataInitializer implements ApplicationRunner {
     return tenants.save(tenant);
   }
 
+  private void ensurePassword(String email, String password) {
+    users.findByEmailIgnoreCase(email).ifPresent(user -> {
+      if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+        user.setPasswordHash(passwordEncoder.encode(password));
+        users.save(user);
+      }
+    });
+  }
+
   private Permission permission(String code, String name, String description) {
     var permission = new Permission();
     permission.setCode(code);
@@ -108,10 +123,11 @@ public class DemoDataInitializer implements ApplicationRunner {
     return roles.save(role);
   }
 
-  private AppUser user(String email, String name, List<Role> userRoles, List<Tenant> userTenants) {
+  private AppUser user(String email, String name, String password, List<Role> userRoles, List<Tenant> userTenants) {
     var user = new AppUser();
     user.setEmail(email);
     user.setName(name);
+    user.setPasswordHash(passwordEncoder.encode(password));
     user.getRoles().addAll(userRoles);
     user.getTenants().addAll(userTenants);
     return users.save(user);

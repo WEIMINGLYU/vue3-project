@@ -1,39 +1,114 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
-import { buildSsoLoginUrl } from '@/services/auth'
+import { loginWithPassword } from '@/services/auth'
+import { useAuthStore } from '@/stores/auth'
 import { useTenantStore } from '@/stores/tenant'
+import { storage } from '@/utils/storage'
+
+const REMEMBER_KEY = 'tenantflow-remember-login'
 
 const route = useRoute()
+const router = useRouter()
+const authStore = useAuthStore()
 const tenantStore = useTenantStore()
+
+const username = ref('alex.chen@example.com')
+const password = ref('')
+const rememberPassword = ref(false)
 const selectedTenant = ref(tenantStore.currentTenantId || tenantStore.tenants[0]?.id || '')
+const loading = ref(false)
+const errorMessage = ref('')
 
 const loginHint = computed(() =>
-  route.query.redirect
-    ? '登录后会自动返回你刚刚访问的业务页面。'
-    : '通过企业 SSO 登录后，前端会自动携带租户头和访问令牌请求 Spring Boot 接口。',
+  route.query.redirect ? '登录后会自动返回你刚刚访问的业务页面。' : '请输入账号密码进入系统。',
 )
 
-const startLogin = () => {
-  window.location.href = buildSsoLoginUrl(selectedTenant.value)
+const submitLogin = async () => {
+  if (!username.value.trim() || !password.value) {
+    errorMessage.value = '请输入用户名和密码。'
+    return
+  }
+
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const session = await loginWithPassword({
+      username: username.value.trim(),
+      password: password.value,
+      tenantId: selectedTenant.value,
+    })
+
+    authStore.setSession(session)
+    tenantStore.syncFromUser(session.user)
+    tenantStore.setCurrentTenant(session.tenantId)
+
+    if (rememberPassword.value) {
+      storage.set(REMEMBER_KEY, {
+        username: username.value.trim(),
+        password: password.value,
+        rememberPassword: true,
+      })
+    } else {
+      storage.remove(REMEMBER_KEY)
+    }
+
+    await router.push(route.query.redirect || '/overview')
+  } catch (error) {
+    errorMessage.value = error.response?.data?.message || error.message || '登录失败，请检查用户名和密码。'
+  } finally {
+    loading.value = false
+  }
 }
+
+onMounted(() => {
+  const remembered = storage.get(REMEMBER_KEY, null)
+  if (remembered?.rememberPassword) {
+    username.value = remembered.username || username.value
+    password.value = remembered.password || ''
+    rememberPassword.value = true
+  }
+})
 </script>
 
 <template>
   <div class="login">
     <section class="login__hero">
       <div class="login__copy">
-        <span class="login__eyebrow">Vue 3 Enterprise Starter</span>
-        <h1>面向 Spring Boot 的 SaaS 前端骨架</h1>
+        <span class="login__eyebrow">TenantFlow Console</span>
+        <h1>企业运营控制台</h1>
         <p>
-          已预置统一登录、租户上下文、接口拦截和导出能力。后端只要按约定返回用户、令牌和业务数据，前端即可直接联通。
+          使用账号密码登录后，可以访问租户业务数据、权限体系、系统状态、错误日志和报警事件。
         </p>
       </div>
 
-      <div class="login__panel glass-panel">
-        <h2>单点登录</h2>
+      <form class="login__panel glass-panel" @submit.prevent="submitLogin">
+        <h2>账号登录</h2>
         <p>{{ loginHint }}</p>
+
+        <div class="field">
+          <label for="username">用户名</label>
+          <input
+            id="username"
+            v-model="username"
+            autocomplete="username"
+            placeholder="alex.chen@example.com"
+            type="text"
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">密码</label>
+          <input
+            id="password"
+            v-model="password"
+            autocomplete="current-password"
+            placeholder="请输入密码"
+            type="password"
+          />
+        </div>
 
         <div class="field" v-if="tenantStore.tenants.length">
           <label for="loginTenant">登录租户</label>
@@ -44,15 +119,22 @@ const startLogin = () => {
           </select>
         </div>
 
-        <button class="btn btn-primary login__action" type="button" @click="startLogin">
-          通过 SSO 登录
+        <label class="remember-row" for="rememberPassword">
+          <input id="rememberPassword" v-model="rememberPassword" type="checkbox" />
+          <span>保存密码</span>
+        </label>
+
+        <p v-if="errorMessage" class="login__error">{{ errorMessage }}</p>
+
+        <button class="btn btn-primary login__action" type="submit" :disabled="loading">
+          {{ loading ? '登录中...' : '登录' }}
         </button>
 
         <div class="login__notes">
-          <strong>后端对接约定</strong>
-          <p>登录入口：`/auth/sso/login`，回调换票：`/auth/sso/exchange`，用户信息：`/auth/me`。</p>
+          <strong>演示账号</strong>
+          <p>用户名：`alex.chen@example.com`，密码：`admin123`。</p>
         </div>
-      </div>
+      </form>
     </section>
   </div>
 </template>
@@ -115,6 +197,27 @@ const startLogin = () => {
 .login__panel h2 {
   margin: 0;
   font-size: 28px;
+}
+
+.remember-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: var(--color-ink-soft);
+  font-weight: 700;
+}
+
+.remember-row input {
+  width: 16px;
+  height: 16px;
+}
+
+.login__error {
+  padding: 10px 12px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 10px;
 }
 
 .login__action {

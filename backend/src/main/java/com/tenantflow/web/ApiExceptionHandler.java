@@ -15,6 +15,12 @@ public class ApiExceptionHandler {
     this.audit = audit;
   }
 
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(Map.of("message", ex.getMessage()));
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Map<String, Object>> handle(Exception ex) {
     audit.error("API", ex.getClass().getSimpleName() + ": " + ex.getMessage());

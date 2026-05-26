@@ -44,6 +44,20 @@ export const exchangeSsoCode = async ({ code, tenantId }) => {
   return data
 }
 
+export const loginWithPassword = async ({ username, password, tenantId }) => {
+  if (appConfig.useMockApi) {
+    return mockApi.loginWithPassword({ username, password, tenantId })
+  }
+
+  const { data } = await http.post(appConfig.passwordLoginPath, {
+    username,
+    password,
+    tenantId,
+  })
+
+  return data
+}
+
 export const fetchUserProfile = async () => {
   if (appConfig.useMockApi) {
     return mockApi.fetchProfile()

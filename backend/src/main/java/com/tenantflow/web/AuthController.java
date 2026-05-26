@@ -5,11 +5,13 @@ import com.tenantflow.service.AuditService;
 import com.tenantflow.service.TokenService;
 import com.tenantflow.service.UserMapper;
 import com.tenantflow.web.dto.AuthTokenResponse;
+import com.tenantflow.web.dto.LoginRequest;
 import com.tenantflow.web.dto.SsoExchangeRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,11 +27,13 @@ public class AuthController {
   private final AppUserRepository users;
   private final TokenService tokens;
   private final AuditService audit;
+  private final PasswordEncoder passwordEncoder;
 
-  public AuthController(AppUserRepository users, TokenService tokens, AuditService audit) {
+  public AuthController(AppUserRepository users, TokenService tokens, AuditService audit, PasswordEncoder passwordEncoder) {
     this.users = users;
     this.tokens = tokens;
     this.audit = audit;
+    this.passwordEncoder = passwordEncoder;
   }
 
   @GetMapping("/sso/login")
@@ -48,6 +52,26 @@ public class AuthController {
         ? profile.tenants().get(0).id()
         : request.tenantId();
     audit.info("AUTH", "SSO code exchanged for " + user.getEmail());
+    return new AuthTokenResponse(
+        token.accessToken(),
+        token.refreshToken(),
+        token.expiresAt().toEpochMilli(),
+        tenantId,
+        profile);
+  }
+
+  @PostMapping("/login")
+  public AuthTokenResponse passwordLogin(@Valid @RequestBody LoginRequest request) {
+    var user = users.findByEmailIgnoreCase(request.username())
+        .filter(candidate -> candidate.isEnabled()
+            && passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
+        .orElseThrow(() -> new IllegalArgumentException("用户名或密码错误"));
+    var token = tokens.issue(user);
+    var profile = UserMapper.toProfile(user);
+    var tenantId = request.tenantId() == null || request.tenantId().isBlank()
+        ? profile.tenants().get(0).id()
+        : request.tenantId();
+    audit.info("AUTH", "Password login succeeded for " + user.getEmail());
     return new AuthTokenResponse(
         token.accessToken(),
         token.refreshToken(),

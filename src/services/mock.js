@@ -53,6 +53,19 @@ export const mockApi = {
       user: users,
     }
   },
+  async loginWithPassword({ username, password, tenantId }) {
+    if (!username || !password) {
+      throw new Error('用户名和密码不能为空')
+    }
+
+    return {
+      accessToken: `mock-token-password-${Date.now()}`,
+      refreshToken: 'mock-refresh-token',
+      expiresAt: Date.now() + 1000 * 60 * 60,
+      tenantId: tenantId || tenants[0].id,
+      user: users,
+    }
+  },
   async fetchProfile() {
     return users
   },

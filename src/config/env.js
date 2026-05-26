@@ -5,6 +5,7 @@ export const appConfig = {
   apiBaseUrl: trimSlash(import.meta.env.VITE_API_BASE_URL || '/api'),
   ssoLoginPath: import.meta.env.VITE_SSO_LOGIN_PATH || '/auth/sso/login',
   ssoExchangePath: import.meta.env.VITE_SSO_EXCHANGE_PATH || '/auth/sso/exchange',
+  passwordLoginPath: import.meta.env.VITE_PASSWORD_LOGIN_PATH || '/auth/login',
   userProfilePath: import.meta.env.VITE_USER_PROFILE_PATH || '/auth/me',
   overviewPath: import.meta.env.VITE_OVERVIEW_PATH || '/reports/orders',
   systemStatusPath: import.meta.env.VITE_SYSTEM_STATUS_PATH || '/ops/status',
