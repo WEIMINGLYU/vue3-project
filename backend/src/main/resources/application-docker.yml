@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${TENANTFLOW_DB_URL:jdbc:mysql://host.docker.internal:3306/tenantflow?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Tokyo}
+    username: ${TENANTFLOW_DB_USERNAME:root}
+    password: ${TENANTFLOW_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+management:
+  endpoint:
+    health:
+      show-details: always

@@ -32,6 +32,12 @@ const router = createRouter({
           component: () => import('@/views/OverviewView.vue'),
           meta: { title: '业务一览' },
         },
+        {
+          path: 'system-status',
+          name: 'system-status',
+          component: () => import('@/views/SystemStatusView.vue'),
+          meta: { title: '系统状态' },
+        },
       ],
     },
   ],

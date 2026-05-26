@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: tenantflow-backend
+  datasource:
+    url: ${TENANTFLOW_DB_URL:jdbc:mysql://localhost:3306/tenantflow?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Tokyo}
+    username: ${TENANTFLOW_DB_USERNAME:root}
+    password: ${TENANTFLOW_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 1500ms
+  cache:
+    type: redis
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  endpoint:
+    health:
+      show-details: when_authorized
+  health:
+    redis:
+      enabled: true
+
+tenantflow:
+  security:
+    token-ttl-seconds: 7200
+  alerting:
+    error-threshold: 3
+    webhook-url: ${TENANTFLOW_ALERT_WEBHOOK:}
+
+logging:
+  file:
+    name: logs/tenantflow-backend.log
+  level:
+    com.tenantflow: INFO

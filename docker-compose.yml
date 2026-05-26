@@ -1,0 +1,40 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      TENANTFLOW_DB_URL: ${TENANTFLOW_DB_URL:-jdbc:mysql://host.docker.internal:3306/tenantflow?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Tokyo}
+      TENANTFLOW_DB_USERNAME: ${TENANTFLOW_DB_USERNAME:-root}
+      TENANTFLOW_DB_PASSWORD: ${TENANTFLOW_DB_PASSWORD:-}
+      TENANTFLOW_ALERT_WEBHOOK: ""
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "8088:80"
+
+volumes:
+  redis_data:

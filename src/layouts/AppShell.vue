@@ -36,6 +36,7 @@ const logout = async () => {
 
       <nav class="nav">
         <RouterLink class="nav__item" to="/overview">业务一览</RouterLink>
+        <RouterLink class="nav__item" to="/system-status">系统状态</RouterLink>
       </nav>
 
       <div class="tenant-switcher card">

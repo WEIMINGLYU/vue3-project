@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend:dev": "cd backend && mvn spring-boot:run",
+    "backend:build": "cd backend && mvn package"
   },
   "dependencies": {
     "axios": "^1.15.2",

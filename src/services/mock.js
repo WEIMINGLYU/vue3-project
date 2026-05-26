@@ -79,4 +79,43 @@ export const mockApi = {
       pageSize,
     }
   },
+  async fetchSystemStatus() {
+    return {
+      status: 'UP',
+      checkedAt: new Date().toISOString(),
+      metrics: {
+        uptimeMs: 3600 * 1000 * 6,
+        heapUsedMb: 184,
+        heapMaxMb: 1024,
+        errorCountLastHour: 1,
+      },
+      components: [
+        { name: 'Spring Boot', status: 'UP', detail: 'API runtime' },
+        { name: 'Database', status: 'UP', detail: 'JPA/Flyway schema validated' },
+        { name: 'Redis', status: 'UP', detail: 'PONG' },
+      ],
+      errorLogs: [
+        {
+          id: 'log-error-1',
+          level: 'ERROR',
+          source: 'PAYMENT',
+          message: '示例错误：第三方支付网关响应超时。',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      alerts: [
+        {
+          id: 'alert-demo-1',
+          severity: 'MEDIUM',
+          title: '示例报警',
+          message: '检测到错误日志，请检查业务链路和通知配置。',
+          acknowledged: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    }
+  },
+  async triggerTestAlert() {
+    return undefined
+  },
 }

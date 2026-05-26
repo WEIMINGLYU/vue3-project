@@ -1,14 +1,25 @@
 # vue3-project
 
-一个基于 Vue 3 + Vite 的企业后台骨架，已经预置以下能力：
+一个基于 Vue 3 + Vite + Spring Boot 的企业后台骨架，已经预置以下能力：
 
 - 对接 Spring Boot API 的统一 `axios` 客户端
 - SSO 单点登录回调与换票流程
 - SaaS 多租户上下文与租户切换
 - 业务一览页、分页筛选、Excel/PDF 导出
+- 用户、角色、权限基础表与管理接口
+- 系统状态页、错误日志、报警事件、Actuator 健康检查
+- MySQL、Redis、Nginx、Docker Compose 商业化拓扑
 - 本地 `mock` 模式，便于前后端未联调前先验收页面
 
 ## 启动
+
+后端：
+
+```sh
+npm run backend:dev
+```
+
+前端：
 
 ```sh
 npm install
@@ -95,4 +106,20 @@ Copy-Item .env.example .env
 
 ## Mock 模式
 
-`.env.example` 里默认开启了 `VITE_USE_MOCK_API=true`。如果要接真实 Spring Boot，请改成 `false` 并配置真实 `VITE_API_BASE_URL`。
+`.env.example` 默认连接真实 Spring Boot：`VITE_USE_MOCK_API=false`。如果只想看纯前端演示，可以改成 `true`。
+
+## 运维与商业化部署
+
+本项目新增了 `backend/` 和 `infra/`：
+
+- `backend/`：Spring Boot API、权限模型、动态业务数据、系统状态、日志和报警。
+- `infra/nginx.conf`：前端静态资源和 `/api` 反向代理。
+- `docker-compose.yml`：Redis、Backend、Nginx 一键编排；数据库连接你电脑本机 MySQL。
+
+完整 Docker 启动：
+
+```sh
+npm run build
+npm run backend:build
+docker compose up --build
+```

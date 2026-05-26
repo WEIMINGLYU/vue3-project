@@ -7,6 +7,8 @@ export const appConfig = {
   ssoExchangePath: import.meta.env.VITE_SSO_EXCHANGE_PATH || '/auth/sso/exchange',
   userProfilePath: import.meta.env.VITE_USER_PROFILE_PATH || '/auth/me',
   overviewPath: import.meta.env.VITE_OVERVIEW_PATH || '/reports/orders',
+  systemStatusPath: import.meta.env.VITE_SYSTEM_STATUS_PATH || '/ops/status',
+  testAlertPath: import.meta.env.VITE_TEST_ALERT_PATH || '/ops/alerts/test',
   tenantHeader: import.meta.env.VITE_TENANT_HEADER || 'X-Tenant-ID',
   useMockApi: import.meta.env.VITE_USE_MOCK_API === 'true',
 }
