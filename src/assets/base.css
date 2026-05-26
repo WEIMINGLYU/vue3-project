@@ -1,0 +1,73 @@
+@font-face {
+  font-family: 'Microsoft YaHei Custom';
+  src: url('@/assets/fonts/MicrosoftYaHei.ttc') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --color-ink: #162033;
+  --color-ink-soft: #44516a;
+  --color-primary: #0f766e;
+  --color-primary-deep: #115e59;
+  --color-accent: #f59e0b;
+  --color-danger: #c2410c;
+  --color-surface: rgba(255, 255, 255, 0.92);
+  --color-surface-strong: #ffffff;
+  --color-surface-muted: #eff4f7;
+  --color-border: rgba(22, 32, 51, 0.12);
+  --color-shadow: rgba(20, 33, 61, 0.12);
+  --color-backdrop: #edf6f3;
+  --color-backdrop-strong: #dcefe8;
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --container-width: 1240px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-ink);
+  background:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.22), transparent 24%),
+    linear-gradient(180deg, #f5fbf8 0%, #eef4fb 100%);
+  font-family: 'Microsoft YaHei Custom', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#app {
+  min-height: 100vh;
+}
