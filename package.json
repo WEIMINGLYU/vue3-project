@@ -8,12 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "backend:dev": "cd backend && mvn spring-boot:run",
-    "backend:build": "cd backend && mvn package"
+    "backend:build": "cd backend && mvn package",
+    "sso:a": "vite --mode sso --host 127.0.0.1 --port 5173 --strictPort",
+    "sso:b": "vite sso-lab/app-b --host 127.0.0.1 --port 5174 --strictPort"
   },
   "dependencies": {
     "axios": "^1.15.2",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
+    "keycloak-js": "^26.2.5",
     "pinia": "^3.0.4",
     "vue": "^3.5.32",
     "vue-router": "^5.0.6",

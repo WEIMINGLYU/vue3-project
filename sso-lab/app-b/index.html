@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统 B · 审阅工作台</title></head>
+<body><main><p class="tag">独立业务系统 B · tenantflow-b</p><h1>订单审阅工作台</h1><p id="state" role="status">正在检查本系统的登录状态…</p>
+<section><h2>当前身份</h2><dl id="identity"></dl></section>
+<section><h2>待审阅订单</h2><p>数据来自 B 后端（8081）的独立数据库。</p><div id="orders"></div></section>
+<nav><a href="http://127.0.0.1:5173/" target="_blank" rel="noopener">打开系统 A ↗</a><button id="local">仅退出 B</button><button id="logout">退出统一认证中心</button></nav>
+<aside><h2>这次登录发生了什么？</h2><p>B 有独立客户端和令牌。访问 B 时仍跳转认证中心；如果你刚在 A 登录过，认证中心的会话会让你免输密码。A 的令牌无法调用 B 的接口。</p><p>“仅退出 B”只清除 B 的内存令牌，保留认证中心会话；再次进入 B 仍可免输密码。退出认证中心后，其他系统的短期访问令牌可能在过期前仍有效。</p></aside></main><script type="module" src="/main.js"></script></body></html>

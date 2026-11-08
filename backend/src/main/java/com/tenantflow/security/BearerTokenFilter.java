@@ -14,6 +14,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 public class BearerTokenFilter extends OncePerRequestFilter {
+  @org.springframework.beans.factory.annotation.Value("${tenantflow.sso.enabled:false}")
+  private boolean oidcEnabled;
+
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) { return oidcEnabled; }
+
   private final TokenService tokens;
 
   public BearerTokenFilter(TokenService tokens) {

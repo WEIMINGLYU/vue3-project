@@ -41,3 +41,15 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Local SSO learning runtime and caches
+/.npm-cache/
+/.m2-repository/
+/sso-lab/runtime/
+/sso-lab/logs/
+/sso-lab/pids.json
+
+# Scratch scripts and Python cache
+/work/
+__pycache__/
+*.pyc

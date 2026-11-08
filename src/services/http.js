@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { oidcEnabled, getOidcToken } from './oidc'
 
 import { appConfig } from '@/config/env'
 import { useAuthStore } from '@/stores/auth'
@@ -9,11 +10,13 @@ export const http = axios.create({
   timeout: 15000,
 })
 
-http.interceptors.request.use((config) => {
+http.interceptors.request.use(async (config) => {
   const authStore = useAuthStore()
   const tenantStore = useTenantStore()
 
-  if (authStore.accessToken) {
+  if (oidcEnabled) {
+    config.headers.Authorization = `Bearer ${await getOidcToken()}`
+  } else if (authStore.accessToken) {
     config.headers.Authorization = `Bearer ${authStore.accessToken}`
   }
 

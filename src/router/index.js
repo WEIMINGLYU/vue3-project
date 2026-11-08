@@ -22,6 +22,7 @@ const router = createRouter({
       component: () => import('@/layouts/AppShell.vue'),
       meta: { requiresAuth: true },
       children: [
+        { path: 'users', name: 'users', component: () => import('@/views/UserManagementView.vue'), meta: { title: '用户管理', adminOnly: true } },
         {
           path: '',
           redirect: '/overview',
@@ -49,6 +50,8 @@ router.beforeEach((to) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
+
+  if (to.meta.adminOnly && (import.meta.env.VITE_USER_MANAGEMENT !== 'true' || !authStore.user?.roles?.includes('ADMIN'))) return { name: 'overview' }
 
   if (to.meta.guestOnly && authStore.isAuthenticated) {
     return { name: 'overview' }

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 
 import { fetchUserProfile } from '@/services/auth'
 import { storage } from '@/utils/storage'
+import { oidcEnabled, oidc } from '@/services/oidc'
 
 const STORAGE_KEY = 'tenantflow-auth'
 
@@ -13,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
 
   const isAuthenticated = computed(
-    () => Boolean(accessToken.value) && (!expiresAt.value || expiresAt.value > Date.now()),
+    () => oidcEnabled ? Boolean(oidc?.authenticated) : Boolean(accessToken.value) && (!expiresAt.value || expiresAt.value > Date.now()),
   )
 
   const bootstrap = () => {
@@ -26,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const persist = () => {
+    if (oidcEnabled) return // OIDC tokens stay in memory, not localStorage.
     storage.set(STORAGE_KEY, {
       accessToken: accessToken.value,
       refreshToken: refreshToken.value,

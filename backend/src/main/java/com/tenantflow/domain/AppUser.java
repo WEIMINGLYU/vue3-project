@@ -19,6 +19,11 @@ public class AppUser extends BaseEntity {
   @Column(nullable = false)
   private String name;
 
+  @Column(name = "keycloak_user_id", unique = true)
+  private String keycloakUserId;
+  public String getKeycloakUserId() { return keycloakUserId; }
+  public void setKeycloakUserId(String value) { keycloakUserId = value; }
+
   @Column(name = "password_hash")
   private String passwordHash;
 

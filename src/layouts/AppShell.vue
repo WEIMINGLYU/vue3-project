@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { appConfig } from '@/config/env'
+import { oidcEnabled, logoutOidc } from '@/services/oidc'
 import { useAuthStore } from '@/stores/auth'
 import { useTenantStore } from '@/stores/tenant'
 
@@ -10,6 +11,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const tenantStore = useTenantStore()
 
+const canManageUsers = computed(() => import.meta.env.VITE_USER_MANAGEMENT === 'true' && authStore.user?.roles?.includes('ADMIN'))
 const userRoles = computed(() => authStore.user?.roles?.join(' / ') || '未分配角色')
 
 const onTenantChange = (event) => {
@@ -19,6 +21,7 @@ const onTenantChange = (event) => {
 const logout = async () => {
   authStore.clearSession()
   tenantStore.clear()
+  if (oidcEnabled) return logoutOidc()
   await router.push('/login')
 }
 </script>
@@ -35,7 +38,9 @@ const logout = async () => {
       </div>
 
       <nav class="nav">
+        <a v-if="oidcEnabled" class="nav__item" href="http://127.0.0.1:5174/" target="_blank" rel="noopener">打开系统 B · 审阅工作台 ↗</a>
         <RouterLink class="nav__item" to="/overview">业务一览</RouterLink>
+        <RouterLink v-if="canManageUsers" class="nav__item" to="/users">用户管理</RouterLink>
         <RouterLink class="nav__item" to="/system-status">系统状态</RouterLink>
       </nav>
 

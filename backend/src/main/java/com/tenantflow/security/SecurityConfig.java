@@ -13,6 +13,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "tenantflow.sso.enabled", havingValue = "false", matchIfMissing = true)
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
